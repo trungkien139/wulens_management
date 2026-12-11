@@ -1,3 +1,4 @@
+import { exportRouter } from "./routes/export";
 import { syncFailuresRouter } from "./routes/sync-failures";
 import { idempotency } from "./idempotency";
 import express from "express";
@@ -105,6 +106,7 @@ app.use("/api/staff", staffRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/backup", backupRouter);
 app.use("/api/sync-failures", syncFailuresRouter);
+app.use("/api/export", exportRouter);
 app.use((_request, response) => response.status(404).json({ error: "Không tìm thấy đường dẫn" }));
 
 const handleError: express.ErrorRequestHandler = (error, _request, response, next) => {

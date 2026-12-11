@@ -127,3 +127,15 @@ export function SyncFailuresSection({ failures }: { failures: SyncFailure[] }) {
       </li>)}</ul></> : <p className="muted">Chưa có thao tác nào bị từ chối.</p>}
   </section>;
 }
+
+// Plain spreadsheets of the shop's data, for accounting or as a copy that opens even when every system is down.
+export function ExportSection() {
+  return <section className="card stack">
+    <h2 className="section-title">Xuất ra Excel</h2>
+    <p className="muted">Tải bảng tính (CSV, mở bằng Excel hoặc Google Sheets). Nên tải một lần mỗi tuần và cất ở Google Drive của shop.</p>
+    <div className="flex flex-wrap gap-2">
+      {[["orders", "Đơn hàng"], ["customers", "Khách hàng"], ["stock", "Tồn kho"]].map(([kind, label]) =>
+        <a key={kind} className="btn-soft" href={`/backend/export/${kind}`} download><Download size={17} aria-hidden /> {label}</a>)}
+    </div>
+  </section>;
+}

@@ -709,6 +709,25 @@ test("WULENS API keeps orders, stock and reports consistent", async t => {
     assert.equal(await database.syncFailure.count(), 1, "the retry returns the stored answer without logging again");
   });
 
+  await t.test("owner can export orders, customers and stock as spreadsheets; formulas are neutralised", async () => {
+    const lens = await call("/stock/models", "POST", { warehouse: "V1", name: "Xuất Excel", sku: "QA-CSV", price: 100000, powers: [{ power: -1, quantity: 2 }] });
+    await createOrder({ customer: { name: "=HYPERLINK(\"http://x\")", phone: "0977777777", address: "Hà Nội, Cầu Giấy" }, shippingFee: 0, giftIds: undefined,
+      items: [{ modelId: lens.id, power: -1, quantity: 1 }], trackingCode: "VD-CSV" });
+    const get = kind => fetch(`${base}/export/${kind}`, { headers });
+    for (const kind of ["orders", "customers", "stock"]) {
+      const response = await get(kind);
+      assert.equal(response.status, 200, kind);
+      assert.match(response.headers.get("content-disposition"), /\.csv/);
+      const bytes = Buffer.from(await response.arrayBuffer());
+      assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf], "byte order mark for Excel");
+      const text = bytes.toString("utf8");
+      assert.ok(!text.includes("\n=") && !text.includes(",=HYPERLINK"), kind + ": no cell starts with a formula");
+    }
+    const orders = (await (await get("orders")).text());
+    assert.ok(orders.includes("'=HYPERLINK") && orders.includes("VD-CSV") && orders.includes("Xuất Excel -1.00 x1"), orders.slice(0, 600));
+    assert.equal((await get("nothing")).status, 404);
+  });
+
   await t.test("profit uses the cost saved with each order and restock follows recent sales", async () => {
     const lens = await call("/stock/models", "POST", { warehouse: "V2", name: "Bán chạy", sku: "QA-PROFIT", price: 100000, costPrice: 40000,
       powers: [{ power: -1, quantity: 10 }] });
@@ -742,7 +761,7 @@ test("WULENS API keeps orders, stock and reports consistent", async t => {
     const stock = await asLan("/stock/models?q=QA-PROFIT");
     assert.equal(stock.status, 200);
     assert.equal(stock.body.models[0].costPrice, undefined);
-    for (const path of ["/reports/revenue", "/staff", "/backup"]) assert.equal((await asLan(path)).status, 403, path);
+    for (const path of ["/reports/revenue", "/staff", "/backup", "/export/orders", "/sync-failures"]) assert.equal((await asLan(path)).status, 403, path);
     assert.equal((await asLan(`/stock/models/${stock.body.models[0].id}/price`, "PATCH", { price: 1 })).status, 403);
     assert.equal((await asLan("/auth/verify", "POST", { username: "lan", password: "mat-khau-dai" })).status, 403);
     assert.equal((await asLan("/dashboard")).body.revenue, null);

@@ -5,7 +5,7 @@ import { sessionCookie } from "@/lib/auth";
 import { isStaff } from "@/lib/session";
 import { PageHeading } from "@/components/PageHeading";
 import { InstallApp } from "@/components/InstallApp";
-import { BackupSection, StaffSection, SyncFailuresSection } from "@/components/SettingsForms";
+import { BackupSection, ExportSection, StaffSection, SyncFailuresSection } from "@/components/SettingsForms";
 
 async function OwnerSettings() {
   const [staff, backup, failures] = await Promise.all([
@@ -16,6 +16,7 @@ async function OwnerSettings() {
   return <div className="detail-grid items-start">
     <StaffSection staff={staff} />
     <BackupSection {...backup} />
+    <ExportSection />
     <SyncFailuresSection failures={failures} />
   </div>;
 }

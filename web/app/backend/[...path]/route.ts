@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { apiHeaders, authConfig, matchesRequestOrigin, sessionCookie } from "@/lib/auth";
 import { apiUrl } from "@/lib/api-origin";
 
-const names = new Set(["dashboard", "stock", "orders", "customers", "reports", "staff", "backup", "health", "sync-failures"]);
+const names = new Set(["dashboard", "stock", "orders", "customers", "reports", "staff", "backup", "health", "sync-failures", "export"]);
 const noStore = { "Cache-Control": "private, no-store" };
 
 async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {

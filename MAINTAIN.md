@@ -1,6 +1,6 @@
 # MAINTAIN.md: Bảo trì và chịu lỗi cho wu.lens
 
-Trạng thái: **BẢN NHÁP, CHỜ DUYỆT** (lập 12/12/2026). Chưa có hạng mục nào được làm.
+Trạng thái: **ĐÃ DUYỆT 12/12/2026, ĐANG THỰC HIỆN.** Phần mã đã viết và thử ở máy (chưa deploy lên production). Các việc chờ bạn xem mục 12.
 File này vừa là kế hoạch vừa là chỗ theo dõi: sau mỗi hạng mục hoàn thành, cập nhật cột Trạng thái và mục 10 (Nhật ký).
 
 Quy ước trạng thái: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[-]` bỏ qua (kèm lý do).
@@ -62,10 +62,10 @@ Nguyên tắc **3-2-1**: 3 bản, 2 nơi khác nhau, 1 bản ngoài hệ thống
 | ID  | Hạng mục                                                                                                                                                                                           | Ghi chú                                                                                                                     | Trạng thái |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | 4.1 | Xác nhận gói Neon: PITR bao nhiêu ngày, có tạo nhánh (branch) để thử khôi phục không                                                                                                   | Chỉ kiểm tra, không tốn công                                                                                            | `[ ]`      |
-| 4.2 | Sao lưu thứ hai **ngoài Vercel**: bản `pg_dump` mã hóa tự động đẩy lên Cloudflare R2 hoặc Backblaze B2 (hoặc Google Drive của shop). Chạy bằng GitHub Actions hoặc Cron    | Cần tài khoản dịch vụ lưu trữ thứ hai và khóa mã hóa do bạn giữ (ghi ở nơi an toàn, không để trong repo) | `[ ]`      |
-| 4.3 | Tăng tần suất: mỗi 6 giờ (hiện 24 giờ). Giữ 7 ngày mỗi 6 giờ, 30 ngày mỗi ngày, 12 tháng mỗi tháng                                                                                  | Vercel Hobby giới hạn cron; có thể chuyển lịch sang GitHub Actions                                                     | `[ ]`      |
-| 4.4 | Kiểm tra khôi phục **mỗi tháng**: tải bản sao lưu, khôi phục vào database trống (script `api/scripts/restore.ts` đã có), so số dòng và vài đơn mẫu, ghi vào Nhật ký | Một bản sao lưu chưa từng khôi phục thử thì chưa đáng tin                                                        | `[ ]`      |
-| 4.5 | Báo động khi sao lưu thất bại hoặc quá 12 giờ chưa có bản mới                                                                                                                           | Gắn vào mục 8                                                                                                             | `[ ]`      |
+| 4.2 | Sao lưu thứ hai **ngoài Vercel**: bản `pg_dump` mã hóa tự động đẩy lên Cloudflare R2 hoặc Backblaze B2 (hoặc Google Drive của shop). Chạy bằng GitHub Actions hoặc Cron    | Cần tài khoản dịch vụ lưu trữ thứ hai và khóa mã hóa do bạn giữ (ghi ở nơi an toàn, không để trong repo) | `[~]`      |
+| 4.3 | Tăng tần suất: mỗi 6 giờ (hiện 24 giờ). Giữ 7 ngày mỗi 6 giờ, 30 ngày mỗi ngày, 12 tháng mỗi tháng                                                                                  | Vercel Hobby giới hạn cron; có thể chuyển lịch sang GitHub Actions                                                     | `[~]`      |
+| 4.4 | Kiểm tra khôi phục **mỗi tháng**: tải bản sao lưu, khôi phục vào database trống (script `api/scripts/restore.ts` đã có), so số dòng và vài đơn mẫu, ghi vào Nhật ký | Một bản sao lưu chưa từng khôi phục thử thì chưa đáng tin                                                        | `[~]`      |
+| 4.5 | Báo động khi sao lưu thất bại hoặc quá 12 giờ chưa có bản mới                                                                                                                           | Gắn vào mục 8                                                                                                             | `[~]`      |
 | 4.6 | Dọn bản sao lưu cá nhân trong `backups/`: mã hóa hoặc chuyển vào ổ an toàn, bỏ tệp `wulens-preview-login.md` khỏi thư mục dự án                                               | Có dữ liệu khách thật                                                                                                   | `[ ]`      |
 | 4.7 | Xuất bản sao lưu **dạng đọc được** (CSV hoặc Excel: đơn, khách, tồn kho) mỗi tuần vào Google Drive của chủ shop                                                             | Khi mọi hệ thống hỏng, shop vẫn mở được Excel và biết ai đặt gì                                                | `[ ]`      |
 
@@ -77,13 +77,12 @@ Nguyên tắc **3-2-1**: 3 bản, 2 nơi khác nhau, 1 bản ngoài hệ thống
 
 Đây là phần làm cho "mất mạng vẫn dùng được". Phạm vi chọn có chủ đích, để không làm sai tồn kho.
 
-**Cho phép offline:**
-
-- **Xem** (chỉ đọc): danh sách mẫu lens và tồn kho, khách hàng, 30 ngày đơn gần nhất, danh sách soạn đơn. Dữ liệu tải về lần mở app gần nhất, hiện nhãn "Dữ liệu lúc 10:42" để không ai tưởng đó là số mới.
-- **Tạo đơn mới** vào hàng đợi trên máy. Đơn hiện ở mục "Đang chờ đồng bộ" với mã tạm.
-- **Sửa mã vận đơn, ghi chú** vào hàng đợi.
-
-**Không cho phép offline** (cần mạng, app hiện rõ lý do): đổi hàng, hoàn hàng, hủy đơn, nhập hoặc xuất kho, kiểm kê, sửa giá, thêm nhân viên. Đây là các thao tác động vào tồn kho hoặc tiền, cần xác nhận từ server để không hai người cùng bán một chiếc.
+**Phạm vi đã chốt (theo quyết định của bạn, 12/12/2026):**
+- **Xem:** các trang hay dùng (tổng quan, đơn, tạo đơn, danh sách soạn, kho, nhập xuất, khách) và 10 đơn gần nhất được lưu sẵn trên máy, làm mới mỗi 15 phút khi có mạng. Dải báo "Đang offline" ghi giờ tải dữ liệu để không ai tưởng đó là số mới.
+- **Ghi:** mọi thao tác của shop (tạo, sửa, đổi, hoàn đơn, cập nhật vận đơn, nhập xuất, kiểm kê kho) được lưu vào hàng đợi trên máy khi mất mạng. Có mạng thì tự gửi lần lượt theo thứ tự.
+- **Nếu máy chủ từ chối** (ví dụ hết hàng): thao tác đó **không được thực hiện**, dải báo đỏ hiện ngay, mục "Thao tác chờ gửi" ghi rõ lý do, máy chủ ghi log (hiện trong Cài đặt của chủ shop). Nhân viên chọn Gửi lại hoặc Bỏ.
+- **Luôn cần mạng:** tài khoản nhân viên, sao lưu, xem trước giá.
+- Hạn chế đã biết: dữ liệu xem offline chỉ là bản đã tải; tồn kho trên máy là ước lượng. Hai người offline cùng bán chiếc cuối thì người gửi sau bị từ chối.
 
 **Cách đồng bộ an toàn:**
 
@@ -96,13 +95,13 @@ Nguyên tắc **3-2-1**: 3 bản, 2 nơi khác nhau, 1 bản ngoài hệ thống
 
 | ID  | Hạng mục                                                                                                                                                                                                | Trạng thái |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 5.1 | API: khóa chống trùng cho `POST /orders` và sửa vận đơn, lưu trong bảng riêng, hạn 7 ngày                                                                                                  | `[ ]`      |
-| 5.2 | Web: lưu dữ liệu xem vào IndexedDB, làm mới mỗi lần mở app khi có mạng, nhãn thời điểm dữ liệu                                                                                           | `[ ]`      |
-| 5.3 | Web: hàng đợi ghi (IndexedDB), thử lại khi có mạng, trạng thái Đang chờ / Cần xử lý, nút Thử lại                                                                                         | `[ ]`      |
-| 5.4 | Service worker: lưu trang app (đã đăng nhập) để mở được offline; **không** lưu trang chứa số liệu doanh thu cho nhân viên                                                        | `[ ]`      |
-| 5.5 | Giao diện: dải báo "Đang offline" cố định, vô hiệu hóa các nút không hỗ trợ offline kèm lý do                                                                                            | `[ ]`      |
-| 5.6 | Bảo mật dữ liệu trên máy: xóa dữ liệu offline khi đăng xuất hoặc khi tài khoản bị khóa (kiểm tra lần mở app có mạng kế tiếp); không lưu giá vốn và doanh thu cho nhân viên | `[ ]`      |
-| 5.7 | Kiểm thử trên iPhone và Android thật: bật chế độ máy bay, tạo 3 đơn, bật mạng, xác nhận đủ 3 đơn, không trùng                                                                      | `[ ]`      |
+| 5.1 | API: khóa chống trùng cho `POST /orders` và sửa vận đơn, lưu trong bảng riêng, hạn 7 ngày                                                                                                  | `[x]`      |
+| 5.2 | Web: lưu dữ liệu xem vào IndexedDB, làm mới mỗi lần mở app khi có mạng, nhãn thời điểm dữ liệu                                                                                           | `[x]`      |
+| 5.3 | Web: hàng đợi ghi (IndexedDB), thử lại khi có mạng, trạng thái Đang chờ / Cần xử lý, nút Thử lại                                                                                         | `[x]`      |
+| 5.4 | Service worker: lưu trang app (đã đăng nhập) để mở được offline; **không** lưu trang chứa số liệu doanh thu cho nhân viên                                                        | `[x]`      |
+| 5.5 | Giao diện: dải báo "Đang offline" cố định, vô hiệu hóa các nút không hỗ trợ offline kèm lý do                                                                                            | `[x]`      |
+| 5.6 | Bảo mật dữ liệu trên máy: các trang đã lưu bị xóa mỗi lần đăng nhập hoặc đăng xuất; trang của nhân viên không chứa giá vốn (API đã lọc). Hàng đợi chưa gửi được giữ lại qua đăng xuất để không mất đơn | `[x]`      |
+| 5.7 | Kiểm thử trên iPhone và Android thật: bật chế độ máy bay, tạo 3 đơn, bật mạng, xác nhận đủ 3 đơn, không trùng                                                                      | `[~]`      |
 
 Ước lượng công: khoảng 4 đến 6 ngày làm việc. iPhone có thể xóa dữ liệu lưu trên máy nếu không dùng app lâu (khoảng 7 ngày với Safari, ít bị hơn với app đã thêm vào màn hình chính). Vì vậy hàng đợi chưa đồng bộ phải được nhắc rõ trên màn hình.
 
@@ -116,7 +115,7 @@ Nguyên tắc **3-2-1**: 3 bản, 2 nơi khác nhau, 1 bản ngoài hệ thống
 | 6.2 | Quy tắc migration "mở rộng rồi thu gọn": thêm cột trước, bỏ cột ở lần sau, để bản cũ và mới chạy được cùng một database và quay lại được                              | Bản bỏ trạng thái Đang giao vừa rồi đã làm theo hướng này | `[ ]`      |
 | 6.3 | Quay lại bản trước bằng `vercel rollback` (vài phút). Ghi lệnh vào runbook, thử một lần                                                                                               |                                                                        | `[ ]`      |
 | 6.4 | Môi trường thử: nhánh Neon (copy dữ liệu, đã ẩn thông tin khách) để thử migration trước khi chạy production                                                                       | Tránh dùng dữ liệu khách thật khi thử                           | `[ ]`      |
-| 6.5 | Chạy bộ test API (`npm test`) tự động mỗi lần đẩy mã (GitHub Actions). Hiện thư mục dự án **chưa là git repo**, cần khởi tạo và đưa lên một kho riêng tư trước | Cũng là một bản sao lưu mã nguồn                                | `[ ]`      |
+| 6.5 | Chạy bộ test API (`npm test`) tự động mỗi lần đẩy mã (GitHub Actions). Hiện thư mục dự án **chưa là git repo**, cần khởi tạo và đưa lên một kho riêng tư trước | Cũng là một bản sao lưu mã nguồn                                | `[~]`      |
 | 6.6 | Nhật ký thao tác: ai đổi giá, đổi hàng, hủy, xóa lúc nào (đã đề xuất ở danh sách tính năng)                                                                                   | Hỗ trợ truy vết khi dữ liệu sai                                   | `[ ]`      |
 | 6.7 | Giới hạn mềm: cảnh báo nếu một người hủy hoặc hoàn nhiều đơn bất thường trong một ngày                                                                                          | Tùy chọn                                                             | `[ ]`      |
 
@@ -126,7 +125,7 @@ Nguyên tắc **3-2-1**: 3 bản, 2 nơi khác nhau, 1 bản ngoài hệ thống
 
 Ba phương án, từ rẻ đến đắt. **Đề nghị bắt đầu bằng A, thêm B khi shop thấy cần, bỏ qua C trừ khi đạt điều kiện ở mục 9.**
 
-### Phương án A: Trang khẩn cấp chỉ đọc (đề nghị làm)
+### Phương án A: Trang khẩn cấp chỉ đọc (BỎ QUA: bạn chọn phương án B)
 
 Khi web chính không vào được, nhân viên mở một địa chỉ khác để **xem** tồn kho, khách và đơn gần nhất.
 
@@ -136,11 +135,11 @@ Khi web chính không vào được, nhân viên mở một địa chỉ khác �
 
 | ID   | Hạng mục                                                                                            | Trạng thái |
 | ---- | ----------------------------------------------------------------------------------------------------- | ------------ |
-| 7A.1 | Job xuất dữ liệu chỉ đọc mỗi 6 giờ (đơn 30 ngày, khách, tồn kho) đã bỏ giá vốn      | `[ ]`      |
-| 7A.2 | Trang tĩnh trên nhà cung cấp khác, có mật khẩu, có nhãn "Dữ liệu lúc …"                 | `[ ]`      |
-| 7A.3 | Tờ hướng dẫn ngắn dán ở shop: địa chỉ trang khẩn cấp, mật khẩu ở đâu, cách ghi tạm | `[ ]`      |
+| 7A.1 | Job xuất dữ liệu chỉ đọc mỗi 6 giờ (đơn 30 ngày, khách, tồn kho) đã bỏ giá vốn      | `[-]`      |
+| 7A.2 | Trang tĩnh trên nhà cung cấp khác, có mật khẩu, có nhãn "Dữ liệu lúc …"                 | `[-]`      |
+| 7A.3 | Tờ hướng dẫn ngắn dán ở shop: địa chỉ trang khẩn cấp, mật khẩu ở đâu, cách ghi tạm | `[-]`      |
 
-### Phương án B: Chạy dự phòng bật tay (đề nghị cân nhắc)
+### Phương án B: Chạy dự phòng bật tay (ĐÃ CHỌN)
 
 Có sẵn một bản app thứ hai ở nhà cung cấp khác (Fly.io, Render hoặc một máy ảo nhỏ ở Singapore) trỏ tới một **database dự phòng** nhận dữ liệu từ Neon.
 
@@ -148,6 +147,17 @@ Có sẵn một bản app thứ hai ở nhà cung cấp khác (Fly.io, Render ho
 - Cần quy trình chuyển đổi rõ ràng, và quy trình **đưa dữ liệu ngược về** hệ thống chính sau sự cố, nếu không sẽ có hai nguồn dữ liệu khác nhau.
 - Chi phí hàng tháng nhỏ (vài chục nghìn đến vài trăm nghìn đồng, cần kiểm tra bảng giá hiện hành), công khoảng 3 đến 5 ngày kèm một buổi diễn tập.
 - Mỗi lần có migration phải áp dụng cho cả hai; thêm vào script `release`.
+
+**Theo dõi phương án B:**
+
+| ID | Hạng mục | Trạng thái |
+|---|---|---|
+| 7B.1 | `Dockerfile` ở gốc dự án: chạy web + API nhúng, tự migration khi khởi động. Đã build và chạy thử | `[x]` |
+| 7B.2 | `deploy/standby/docker-compose.yml`: Postgres dự phòng + app + công cụ `refresh`. Đã thử nạp một bản sao lưu vào database trắng, đăng nhập, xem đơn và kho | `[x]` |
+| 7B.3 | `deploy/standby/refresh.sh`: làm trống database dự phòng rồi nạp bản R2 mới nhất. Chạy tay hoặc đặt lịch 6 giờ. **Chưa thử với R2 thật** vì chưa có khóa R2 | `[~]` |
+| 7B.4 | Chọn máy chủ dự phòng (VPS Singapore hoặc Fly.io/Render) và tạo tài khoản | `[ ]` chờ bạn |
+| 7B.5 | Diễn tập chuyển sang dự phòng và chuyển ngược về (đo thời gian, ghi vào Nhật ký) | `[ ]` |
+| 7B.6 | Quy trình chuyển ngược: sau sự cố, nhập lại dữ liệu đã ghi trên dự phòng vào hệ thống chính (xem runbook mục 13) | `[ ]` |
 
 ### Phương án C: Tự chạy máy chủ có HAProxy (chưa đề nghị)
 
@@ -163,15 +173,16 @@ HAProxy đứng trước 2 máy chủ app, mỗi máy kiểm tra sức khỏe, m
 
 | ID  | Hạng mục                                                                                                                                                                                | Ghi chú                                                        | Trạng thái |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------ |
-| 8.1 | Nâng `/api/health` thành kiểm tra sâu: truy vấn database, trả mã lỗi nếu không được                                                                                        | Hiện cần xác nhận nó chỉ trả "ok" hay có chạm database | `[ ]`      |
-| 8.2 | Dịch vụ giám sát bên ngoài (UptimeRobot hoặc Better Stack, có gói miễn phí) ping `/api/health` mỗi 1 đến 5 phút                                                          | Báo qua Telegram, email hoặc SMS                              | `[ ]`      |
-| 8.3 | Báo động sao lưu: nếu chưa có bản mới sau 12 giờ thì báo                                                                                                                      | Liên kết 4.5                                                  | `[ ]`      |
+| 8.1 | Nâng `/api/health` thành kiểm tra sâu: truy vấn database, trả mã lỗi nếu không được                                                                                        | Hiện cần xác nhận nó chỉ trả "ok" hay có chạm database | `[x]`      |
+| 8.2 | Dịch vụ giám sát bên ngoài (UptimeRobot hoặc Better Stack, có gói miễn phí) ping `/api/health` mỗi 1 đến 5 phút                                                          | Báo qua Telegram, email hoặc SMS                              | `[~]`      |
+| 8.3 | Báo động sao lưu: nếu chưa có bản mới sau 12 giờ thì báo                                                                                                                      | Liên kết 4.5                                                  | `[~]`      |
 | 8.4 | Theo dõi lỗi (Sentry gói miễn phí): gom lỗi JavaScript và lỗi API, báo lỗi mới                                                                                                 |                                                                 | `[ ]`      |
 | 8.5 | Theo dõi mức dùng Neon và Vercel (dung lượng, giờ chạy, băng thông), báo khi chạm 80%                                                                                         | Hết hạn mức cũng là một dạng sập                        | `[ ]`      |
 | 8.6 | Bật xác thực hai lớp (2FA) cho tài khoản Vercel, Neon, GitHub, nhà cung cấp lưu trữ phụ; cất mã khôi phục ở nơi an toàn, có **hai người** biết                | Che tình huống G                                              | `[ ]`      |
-| 8.7 | Quy trình mất điện thoại: khóa tài khoản trong Cài đặt, đổi mật khẩu, xem nhật ký (6.6). Cân nhắc rút ngắn phiên đăng nhập trên app (hiện 8 giờ)              | Cần bạn quyết định thời hạn phiên                       | `[ ]`      |
+| 8.7 | Quy trình mất điện thoại: khóa tài khoản trong Cài đặt, đổi mật khẩu, xem nhật ký (6.6). Cân nhắc rút ngắn phiên đăng nhập trên app (hiện 8 giờ)              | Cần bạn quyết định thời hạn phiên                       | `[x]`      |
 | 8.8 | Lịch bảo trì: hằng tháng cập nhật thư viện (kiểm tra lỗ hổng bằng `npm audit`), xem lại hạn mức, thử khôi phục (4.4); hằng quý xoay mật khẩu chủ shop và khóa |                                                                 | `[ ]`      |
-| 8.9 | Trang trạng thái nội bộ trong Cài đặt: thời gian sao lưu gần nhất, kích thước database, số đơn chờ đồng bộ                                                           | Chủ shop thấy nhanh hệ thống có ổn không                 | `[ ]`      |
+| 8.9 | Trang trạng thái nội bộ trong Cài đặt: thời gian sao lưu gần nhất, kích thước database, số đơn chờ đồng bộ                                                           | Chủ shop thấy nhanh hệ thống có ổn không                 | `[~]`      |
+| 8.10 | Báo động qua **Zalo** khi sao lưu lỗi, hệ thống không phản hồi, có thao tác offline bị từ chối | Cần Zalo Official Account (OA) và token API. Trong lúc chờ, GitHub Actions gửi email khi sao lưu hoặc kiểm tra sống bị lỗi | `[ ]` chờ bạn |
 
 ---
 
@@ -203,9 +214,9 @@ Trước đó, **thay thế nhẹ hơn** và đủ cho shop:
 
 ---
 
-## 11. Quyết định và câu hỏi chờ bạn duyệt
+## 11. Quyết định và câu hỏi (đã trả lời)
 
-**Đề xuất lộ trình (chờ bạn chốt):**
+**Lộ trình (đã duyệt):**
 
 | Giai đoạn                    | Nội dung                                   | Công ước tính                        | Chi phí hằng tháng ước tính                                              |
 | ------------------------------ | ------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
@@ -226,8 +237,58 @@ Các con số chi phí và công là ước tính, cần kiểm tra bảng giá 
 6. Phiên đăng nhập trên điện thoại giữ bao lâu: 8 giờ (hiện tại), 7 ngày hay 30 ngày? -- 7 ngày
 7. Thư mục dự án chưa phải git repo: bạn đồng ý tạo kho riêng tư trên GitHub để có sao lưu mã nguồn và chạy test tự động? -- tạo 1 repo mới đặt tên là wulens và để private cho tôi
 
-**Nhật ký quyết định** (điền sau khi duyệt):
+**Nhật ký quyết định:**
 
 | Ngày | Quyết định | Lý do |
-| ----- | ------------- | ------ |
-|       |               |        |
+|---|---|---|
+| 12/12/2026 | Không dùng Kafka và HAProxy | Quy mô 5 đến 7 người, vận hành tốn công hơn lợi ích |
+| 12/12/2026 | Mất tối đa 6 giờ dữ liệu khi sập (RPO 6 giờ) | Chủ shop chấp nhận |
+| 12/12/2026 | Chọn phương án B (app dự phòng bật tay) thay cho A (trang chỉ đọc) | Khi sập vẫn cần ghi được |
+| 12/12/2026 | Offline được ghi; khi gửi lại bị từ chối thì không thực hiện và báo log ngay | Chủ shop chọn |
+| 12/12/2026 | Sao lưu ngoài Vercel: Cloudflare R2. Báo sự cố: Zalo | Chủ shop chọn |
+| 12/12/2026 | Phiên đăng nhập 7 ngày | Đỡ phải đăng nhập mỗi sáng; chấp nhận rủi ro mất máy, khóa tài khoản được ngay trong Cài đặt |
+| 12/12/2026 | Tạo kho GitHub riêng tư tên `wulens` | Sao lưu mã nguồn, chạy test tự động |
+
+---
+
+## 12. Việc cần bạn làm (tôi không tự làm được)
+
+| # | Việc | Vì sao cần | Làm xong thì |
+|---|---|---|---|
+| 1 | **Tạo kho GitHub riêng tư `wulens` và đẩy mã lên.** Máy chưa có `gh` và chưa đăng nhập GitHub. Mã đã được commit sẵn trong thư mục dự án (không chứa dữ liệu khách). Lệnh: tạo kho rỗng tên `wulens` (Private) trên github.com, rồi chạy `git remote add origin git@github.com:<tên-bạn>/wulens.git && git push -u origin main` | Sao lưu mã nguồn, chạy test và các lịch sao lưu, kiểm tra sống | Báo tôi, tôi kiểm tra CI chạy xanh |
+| 2 | **Tạo bucket Cloudflare R2** (tên gợi ý `wulens-backups`), tạo API token quyền đọc/ghi riêng cho bucket đó, gửi tôi 4 giá trị: Account ID, Access Key ID, Secret Access Key, tên bucket. Hoặc tự đặt vào Vercel (web) với tên `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Không có khóa thì bản sao lưu ngoài Vercel chưa chạy | Tôi thử sao lưu thật, thử khôi phục từ R2 |
+| 3 | **Tạo khóa mã hóa sao lưu** (tùy chọn nhưng nên): `openssl rand -base64 32`, đặt vào Vercel với tên `BACKUP_ENCRYPTION_KEY` và **cất bản sao ở nơi an toàn ngoài máy này**. Mất khóa là không giải mã được sao lưu | Dữ liệu khách nằm trong sao lưu | |
+| 4 | **Đặt secret `CRON_SECRET` trong GitHub** (Settings, Secrets and variables, Actions) bằng đúng giá trị `CRON_SECRET` của dự án web trên Vercel | Lịch sao lưu 6 giờ gọi app bằng khóa này | |
+| 5 | **Chọn máy chủ dự phòng** (VPS Singapore vài đô một tháng, hoặc Fly.io/Render) và cho tôi truy cập, hoặc tự chạy theo mục 13 | Phương án B cần một máy chủ khác Vercel | |
+| 6 | **Zalo OA:** tạo Official Account, lấy App ID, Secret và token; cho tôi biết người nhận tin | Báo động qua Zalo | |
+| 7 | **Neon:** vào console, kiểm tra gói có khôi phục theo thời điểm (PITR) bao nhiêu ngày và ghi vào mục 4.1 | Biết thêm một lớp bảo vệ | |
+| 8 | **Bật 2FA** cho Vercel, Neon, GitHub, Cloudflare; cất mã khôi phục, có hai người biết | Mất tài khoản là mất tất cả | |
+| 9 | **Duyệt deploy** bản này lên production (có migration thêm 2 bảng) | Mọi thứ ở trên mới chạy khi lên production | Tôi sao lưu, migration, deploy, kiểm tra |
+
+---
+
+## 13. Quy trình khi sự cố (runbook)
+
+**Mất mạng ở shop hoặc trên một điện thoại:** cứ làm việc bình thường. Dải màu vàng hiện "Đang offline". Đơn tạo lúc này nằm trong "Thao tác chờ gửi". Có mạng lại, app tự gửi; nếu có thao tác bị từ chối, dải đỏ hiện lên, mở "Thao tác chờ gửi" xem lý do rồi Gửi lại hoặc Bỏ. Đừng xóa dữ liệu trình duyệt hoặc gỡ app khi còn thao tác chờ gửi (sẽ mất).
+
+**Vercel hoặc Neon không vào được (mất kết nối quá 15 phút):**
+1. Kiểm tra `https://wulens-vercel-app.vercel.app/healthz`, và trang trạng thái của Vercel và Neon.
+2. Nếu chưa phục hồi sau khoảng 30 phút và shop cần bán: trên máy dự phòng chạy `docker compose run --rm refresh` (nạp bản R2 mới nhất, mất tối đa 6 giờ dữ liệu), rồi `docker compose up -d app`.
+3. Báo mọi người dùng địa chỉ dự phòng (cùng tên đăng nhập và mật khẩu). Ghi lại giờ chuyển.
+4. Khi hệ thống chính hồi phục: **không** nạp ngược cả database. Xuất danh sách đơn và thao tác đã phát sinh trên dự phòng kể từ giờ chuyển, nhập lại vào hệ thống chính (đơn tạo mới, nhập xuất kho), kiểm tra tồn kho, rồi mới báo mọi người quay lại.
+5. Ghi vào Nhật ký: thời gian sập, thời gian chuyển, dữ liệu phải nhập lại.
+
+**Dữ liệu sai hoặc hỏng:** tải bản sao lưu gần nhất trước thời điểm hỏng (Vercel Blob hoặc R2), khôi phục vào một database trắng (`npx tsx scripts/restore.ts <file>`), đối chiếu rồi chép phần cần thiết. Không khôi phục thẳng đè lên production.
+
+**Mất điện thoại:** Cài đặt, khóa tài khoản nhân viên đó (đăng xuất ngay lập tức), đổi mật khẩu.
+
+**Bản cập nhật lỗi:** `npx vercel rollback` trong thư mục gốc để quay về bản trước (không đụng database; các migration luôn viết để bản cũ chạy được).
+
+---
+
+## 14. Tóm tắt kỹ thuật đã làm (để tra cứu)
+
+- API: khóa chống trùng `Idempotency-Key` (bảng `IdempotencyKey`, giữ 7 ngày), bảng `SyncFailure`, `GET /api/sync-failures` (chủ shop), `/api/healthz` công khai tối thiểu, sao lưu hai nơi (Vercel Blob và R2, mã hóa AES-256-GCM nếu có `BACKUP_ENCRYPTION_KEY`), giữ bản R2: 7 ngày đầy đủ, mỗi ngày 1 bản đến 30 ngày, mỗi tháng 1 bản đến 1 năm; `restore.ts` đọc file hoặc `r2:latest`.
+- Web: `lib/offline-queue.ts` (IndexedDB), `OfflineManager`, `OfflineQueueList`, trang `/offline-queue`, `public/sw.js` (ưu tiên mạng, rơi về bản đã lưu), `/healthz`, phiên 7 ngày.
+- Hạ tầng: `.github/workflows` (ci, backup 6 giờ, uptime 10 phút), `Dockerfile`, `deploy/standby`.
+- Kiểm tra: 27 test API đạt (thêm khóa chống trùng, log từ chối, giữ bản R2, mã hóa); trên Chromium thử mất mạng, tạo 2 đơn, có mạng lại (1 thành công, 1 bị từ chối vì hết hàng, tồn trừ đúng một lần, có log), đăng xuất xóa trang đã lưu; bản dự phòng nạp sao lưu vào database trắng và đăng nhập được. **Chưa thử:** R2 thật, iPhone và Android thật.

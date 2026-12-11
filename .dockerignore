@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+api/dist
+**/.env
+**/.env.*
+!**/.env.example
+**/.DS_Store
+backups
+data
+image
+.git
+.vercel
+.claude
+.agents
+*.md

@@ -1,0 +1,17 @@
+backups
+data
+image
+node_modules
+**/node_modules
+**/.next
+api/dist
+api/test
+**/.env
+**/.env.*
+!**/.env.example
+**/.DS_Store
+*.md
+docker-compose.yml
+.claude
+.agents
+skills-lock.json

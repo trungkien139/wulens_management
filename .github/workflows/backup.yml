@@ -1,0 +1,23 @@
+name: Sao lưu mỗi 6 giờ
+# Calls the app, which writes one backup to Vercel Blob and one to Cloudflare R2.
+# A failed run (HTTP error, or one of the two stores refused the file) sends GitHub's failure email.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gọi sao lưu
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL || 'https://wulens-vercel-app.vercel.app' }}
+        run: |
+          set -euo pipefail
+          test -n "$CRON_SECRET" || { echo "Thiếu secret CRON_SECRET"; exit 1; }
+          status=$(curl -sS -m 120 -o response.json -w '%{http_code}' -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/cron/backup")
+          echo "HTTP $status"
+          # The response holds file names and sizes, never customer data.
+          cat response.json
+          test "$status" = "200"

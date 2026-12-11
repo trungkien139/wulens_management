@@ -1,0 +1,23 @@
+.DS_Store
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+.vercel
+.DS_Store
+# Real customer data and local-only material never go to the repository.
+backups/
+data/
+image/
+.claude/
+.agents/
+skills-lock.json
+.env*
+!.env.example
+!deploy/standby/.env.example
+deploy/standby/.env
+.vercel/
+*.dump
+*.json.gz

@@ -1,0 +1,6 @@
+{
+  "regions": ["sin1"],
+  "installCommand": "npm ci && npm ci --prefix ../api",
+  "buildCommand": "npm run build --prefix ../api && next build",
+  "crons": [{ "path": "/cron/backup", "schedule": "0 19 * * *" }]
+}

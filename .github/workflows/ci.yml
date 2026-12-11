@@ -1,0 +1,34 @@
+name: Kiểm tra mã nguồn
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: matmay, POSTGRES_PASSWORD: matmay, POSTGRES_DB: matmay }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U matmay" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://matmay:matmay@127.0.0.1:5432/matmay
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: "api/package-lock.json\nweb/package-lock.json" }
+      - run: npm ci
+        working-directory: api
+      - run: npx tsc --noEmit
+        working-directory: api
+      - run: npm test
+        working-directory: api
+      - run: npm run build
+        working-directory: api
+      - run: npm ci
+        working-directory: web
+      - run: npx tsc --noEmit
+        working-directory: web
+      - run: npx next build
+        working-directory: web

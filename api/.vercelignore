@@ -1,0 +1,6 @@
+.env
+.env.local
+.env.*
+dist
+test
+node_modules

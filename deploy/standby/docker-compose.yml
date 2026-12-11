@@ -1,0 +1,41 @@
+# Standby copy of wu.lens on any server with Docker (a small VPS in Singapore is enough).
+# Copy deploy/standby/.env.example to deploy/standby/.env, fill it in, then follow MAINTAIN.md, section 7B.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wulens
+      POSTGRES_PASSWORD: ${STANDBY_DB_PASSWORD:?đặt STANDBY_DB_PASSWORD}
+      POSTGRES_DB: wulens
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wulens"]
+      interval: 5s
+      retries: 10
+  app:
+    build: { context: ../.., dockerfile: Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgresql://wulens:${STANDBY_DB_PASSWORD}@db:5432/wulens
+      WULENS_USER: ${WULENS_USER:?}
+      WULENS_PASSWORD: ${WULENS_PASSWORD:?}
+      CRON_SECRET: ${CRON_SECRET:-}
+  # Run on demand: `docker compose run --rm refresh` loads the newest R2 backup into the standby database.
+  refresh:
+    build: { context: ../.., dockerfile: Dockerfile }
+    profiles: ["tools"]
+    depends_on: { db: { condition: service_healthy } }
+    working_dir: /app/api
+    environment:
+      DATABASE_URL: postgresql://wulens:${STANDBY_DB_PASSWORD}@db:5432/wulens
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:?}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?}
+      R2_BUCKET: ${R2_BUCKET:?}
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:-}
+    entrypoint: ["sh", "/app/deploy/standby/refresh.sh"]
+    volumes: [./refresh.sh:/app/deploy/standby/refresh.sh:ro]
+volumes: { pgdata: {} }

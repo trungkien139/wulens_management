@@ -1,6 +1,6 @@
 # MAINTAIN.md: Bảo trì và chịu lỗi cho wu.lens
 
-Trạng thái: **ĐÃ DUYỆT 12/12/2026, ĐANG THỰC HIỆN.** Phần mã đã viết và thử ở máy (chưa deploy lên production). Các việc chờ bạn xem mục 12.
+Trạng thái: **ĐÃ DUYỆT 12/12/2026, ĐANG THỰC HIỆN.** Phần mã đã **deploy lên production 12/12/2026**. Các việc chờ bạn xem mục 12.
 File này vừa là kế hoạch vừa là chỗ theo dõi: sau mỗi hạng mục hoàn thành, cập nhật cột Trạng thái và mục 10 (Nhật ký).
 
 Quy ước trạng thái: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[-]` bỏ qua (kèm lý do).
@@ -258,12 +258,12 @@ Các con số chi phí và công là ước tính, cần kiểm tra bảng giá 
 | 1 | **Tạo kho GitHub riêng tư `wulens` và đẩy mã lên.** Máy chưa có `gh` và chưa đăng nhập GitHub. Mã đã được commit sẵn trong thư mục dự án (không chứa dữ liệu khách). Lệnh: tạo kho rỗng tên `wulens` (Private) trên github.com, rồi chạy `git remote add origin git@github.com:<tên-bạn>/wulens.git && git push -u origin main` | Sao lưu mã nguồn, chạy test và các lịch sao lưu, kiểm tra sống | Báo tôi, tôi kiểm tra CI chạy xanh |
 | 2 | **Tạo bucket Cloudflare R2** (tên gợi ý `wulens-backups`), tạo API token quyền đọc/ghi riêng cho bucket đó, gửi tôi 4 giá trị: Account ID, Access Key ID, Secret Access Key, tên bucket. Hoặc tự đặt vào Vercel (web) với tên `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Không có khóa thì bản sao lưu ngoài Vercel chưa chạy | Tôi thử sao lưu thật, thử khôi phục từ R2 |
 | 3 | **Tạo khóa mã hóa sao lưu** (tùy chọn nhưng nên): `openssl rand -base64 32`, đặt vào Vercel với tên `BACKUP_ENCRYPTION_KEY` và **cất bản sao ở nơi an toàn ngoài máy này**. Mất khóa là không giải mã được sao lưu | Dữ liệu khách nằm trong sao lưu | |
-| 4 | **Đặt secret `CRON_SECRET` trong GitHub** (Settings, Secrets and variables, Actions) bằng đúng giá trị `CRON_SECRET` của dự án web trên Vercel | Lịch sao lưu 6 giờ gọi app bằng khóa này | |
+| 4 | **Đồng bộ `CRON_SECRET`** (làm cùng lúc hai nơi): trong Vercel, dự án `wulens-vercel-app`, Settings, Environment Variables, sửa `CRON_SECRET` thành đúng chuỗi bạn đã đặt trong GitHub, rồi báo tôi để deploy lại (giá trị chỉ có hiệu lực sau lần deploy kế). Trước đó, lịch sao lưu GitHub sẽ báo lỗi 401. **Đặt secret `CRON_SECRET` trong GitHub** (Settings, Secrets and variables, Actions) bằng đúng giá trị `CRON_SECRET` của dự án web trên Vercel | Lịch sao lưu 6 giờ gọi app bằng khóa này | |
 | 5 | **Chọn máy chủ dự phòng** (VPS Singapore vài đô một tháng, hoặc Fly.io/Render) và cho tôi truy cập, hoặc tự chạy theo mục 13 | Phương án B cần một máy chủ khác Vercel | |
 | 6 | **Zalo OA:** tạo Official Account, lấy App ID, Secret và token; cho tôi biết người nhận tin | Báo động qua Zalo | |
 | 7 | **Neon:** vào console, kiểm tra gói có khôi phục theo thời điểm (PITR) bao nhiêu ngày và ghi vào mục 4.1 | Biết thêm một lớp bảo vệ | |
 | 8 | **Bật 2FA** cho Vercel, Neon, GitHub, Cloudflare; cất mã khôi phục, có hai người biết | Mất tài khoản là mất tất cả | |
-| 9 | **Duyệt deploy** bản này lên production (có migration thêm 2 bảng) | Mọi thứ ở trên mới chạy khi lên production | Tôi sao lưu, migration, deploy, kiểm tra |
+| 9 | ~~Duyệt deploy~~ | Đã deploy 12/12/2026 | Xong |
 
 ---
 

@@ -27,7 +27,7 @@ jobs:
         id: ready
         run: |
           if [ -z "$R2_BUCKET" ] || [ -z "$R2_ACCESS_KEY_ID" ]; then echo "::notice::Chưa đặt secret R2, bỏ qua"; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.ready.outputs.go == 'yes'
       - uses: actions/setup-node@v4
         if: steps.ready.outputs.go == 'yes'
